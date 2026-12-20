@@ -1,6 +1,6 @@
 # Farmhand Technical Contract
 
-**Status:** Draft for implementation  
+**Status:** Implemented
 **Plugin name:** `farmhand`  
 **Upstream contract:** [FastFarm Plugin Architecture & Contract](https://github.com/svyourmom/FastFarm/blob/main/docs/PLUGINS.md)
 
@@ -58,6 +58,7 @@ Global environment configuration:
 | `PLUGIN_CALLBACK_URL` | `http://127.0.0.1:8081` | URL FastFarm uses to reach Farmhand |
 | `FARMHAND_VERSION` | `0.1.0` | Version reported in the manifest |
 | `IPMI_TIMEOUT` | `15s` | Timeout for each IPMI command |
+| `IPMITOOL_BIN` | `ipmitool` | Optional ipmitool executable override |
 
 ### 3.2 FastFarm registration
 
@@ -182,9 +183,9 @@ The HTTP server listens on `FARMHAND_LISTEN` and exposes:
 | `GET` | `/` | Node health dashboard |
 | `GET` | `/docs/` | Operator usage documentation |
 
-`GET /api/v1/nodes` returns `{"nodes": [...]}`. The cache is ephemeral, bounded to 100 nodes, and is not authoritative inventory. A profile collected through the API replaces the previous profile for the same node ID. Profiles MUST NOT contain BMC passwords.
+`GET /api/v1/nodes` returns `{"nodes": [...]}`. The cache is ephemeral, bounded to 100 nodes, and is not authoritative inventory. A profile collected through the API replaces the previous profile for the same node ID. Profiles MUST NOT contain BMC passwords. `POST /api/v1/nodes/profile` returns the normalized profile with HTTP 200 even when the BMC is unreachable, so the dashboard can display `health: "unknown"`; malformed requests and missing credentials return HTTP 400.
 
-The dashboard is a dependency-free HTML/CSS/JavaScript application served by the Go binary. It lists node health, power state, BMC address, collection time, and sensor/event details. It provides a profile refresh form and action controls for the capabilities above. It MUST NOT render or transmit stored passwords. The dashboard may call Farmhand's own API; it does not need to call FastFarm directly.
+The dashboard is a dependency-free HTML/CSS/JavaScript application served by the Go binary. It lists node health, power state, BMC address, collection time, and sensor/event details. It provides a profile refresh form and action controls for the capabilities above. It MUST NOT render or transmit stored passwords. The operator enters BMC credentials for each operation and the browser clears the password input after every request; credentials are never written to local storage or the profile cache. The dashboard may call Farmhand's own API; it does not need to call FastFarm directly.
 
 Hooks MUST acknowledge quickly. `node.discovered`, `node.updated`, and `node.online` MAY schedule an asynchronous profile collection; `node.offline` MAY mark the cached node unavailable. Hook responses use HTTP 200 with `{"status":"ok"}`. Farmhand MUST NOT block FastFarm's 5-second hook timeout waiting for IPMI.
 

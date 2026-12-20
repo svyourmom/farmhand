@@ -1,0 +1,4 @@
+/farmhand
+/bin/
+*.test
+.env

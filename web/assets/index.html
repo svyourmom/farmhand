@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Farmhand · Node health</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header>
+    <div class="shell">
+      <div><p class="eyebrow">FASTFARM COMPANION</p><h1>Farmhand</h1><p>IPMI node health, without the inventory overhead.</p></div>
+      <a href="/docs/">Usage guide</a>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="panel" aria-labelledby="profile-heading">
+      <h2 id="profile-heading">Profile a node</h2>
+      <p class="muted">Enter the node and BMC login for each operation. The password is cleared after every request and is never saved.</p>
+      <form id="node-form">
+        <div class="fields">
+          <label>Node ID<input id="node-id" name="node_id" placeholder="node-aabbccddeeff" required></label>
+          <label>Hostname<input id="hostname" name="hostname" placeholder="gpu-01"></label>
+          <label>BMC IP<input id="bmc-ip" name="bmc_ip" placeholder="192.168.10.150" required></label>
+          <label>Username<input id="username" name="username" autocomplete="off" required></label>
+          <label>Password<input id="password" name="password" type="password" autocomplete="new-password" required></label>
+        </div>
+        <div class="actions">
+          <button type="submit" class="primary">Collect profile</button>
+          <button type="button" data-action="power.reboot" class="danger">Reboot</button>
+          <button type="button" data-action="power.poweroff" class="danger">Power off</button>
+          <button type="button" data-action="power.poweron">Power on</button>
+          <button type="button" data-action="image.unmount">Unmount image</button>
+          <button type="button" data-action="boot.pxe_once">PXE boot once</button>
+        </div>
+        <div class="mount-row">
+          <label>Remote image URL<input id="image-url" name="image_url" type="url" placeholder="http://images.example.com/node.iso"></label>
+          <button type="button" data-action="image.mount">Mount image</button>
+        </div>
+      </form>
+      <p id="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="nodes-heading">
+      <div class="section-heading"><h2 id="nodes-heading">Nodes</h2><button id="refresh" type="button">Refresh list</button></div>
+      <div id="nodes" class="nodes"><p class="muted">No profiles collected yet.</p></div>
+    </section>
+  </main>
+  <footer class="shell muted">Trusted-lab-network deployment · Profiles are ephemeral</footer>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

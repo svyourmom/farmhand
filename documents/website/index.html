@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Farmhand IPMI node health and FastFarm plugin usage guide">
+  <title>Farmhand · Usage guide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">FASTFARM COMPANION</p>
+      <h1>Farmhand</h1>
+      <p class="lede">Profile IPMI nodes, understand their health, and manage power and virtual media from one small Go service.</p>
+      <nav aria-label="Main navigation">
+        <a href="#quickstart">Quick start</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#api">API</a>
+        <a href="#troubleshooting">Troubleshooting</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="quickstart">
+      <h2>Quick start</h2>
+      <p>Build and run the container beside FastFarm. Farmhand registers automatically and serves its dashboard on port 8081.</p>
+      <pre><code>docker build -t farmhand:local .</code></pre>
+      <pre><code>docker run -d --name farmhand --restart unless-stopped \
+  -p 127.0.0.1:8081:8081 \
+  -e FASTFARM_URL=http://host.docker.internal:8080 \
+  -e PLUGIN_CALLBACK_URL=http://127.0.0.1:8081 \
+  --add-host=host.docker.internal:host-gateway \
+  farmhand:local</code></pre>
+      <p><a class="button" href="/">Open node dashboard</a> <a class="button secondary" href="usage.md">Read the full guide</a></p>
+    </section>
+
+    <section id="capabilities">
+      <h2>One node. One clear health view.</h2>
+      <div class="grid">
+        <article><h3>Profile</h3><p>Collect BMC inventory, power state, sensors, and system events with per-request credentials.</p></article>
+        <article><h3>Control</h3><p>Reboot, power off, power on, mount remote images, unmount media, or boot once over PXE.</p></article>
+        <article><h3>Integrate</h3><p>Register with FastFarm, heartbeat every 30 seconds, and expose standard plugin action endpoints.</p></article>
+      </div>
+      <table>
+        <thead><tr><th>Capability</th><th>Purpose</th><th>Confirmation</th></tr></thead>
+        <tbody>
+          <tr><td><code>node.profile</code></td><td>Collect node health</td><td>No</td></tr>
+          <tr><td><code>power.reboot</code></td><td>Reboot node</td><td>Yes</td></tr>
+          <tr><td><code>power.poweroff</code></td><td>Power off node</td><td>Yes</td></tr>
+          <tr><td><code>power.poweron</code></td><td>Power on node</td><td>No</td></tr>
+          <tr><td><code>image.mount</code></td><td>Mount remote image</td><td>Yes</td></tr>
+          <tr><td><code>image.unmount</code></td><td>Unmount remote image</td><td>No</td></tr>
+          <tr><td><code>boot.pxe_once</code></td><td>One-time PXE boot</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="api">
+      <h2>Simple HTTP API</h2>
+      <p>FastFarm supplies the node and BMC login in a standard NodeContext. Farmhand keeps credentials write-only.</p>
+      <pre><code>curl -X POST http://127.0.0.1:8081/api/v1/nodes/profile \
+  -H 'Content-Type: application/json' \
+  --data '{"node_id":"node-01","bmc":{"ip":"192.168.10.150","username":"root","password":"..."},"extra":{}}'</code></pre>
+      <ul>
+        <li><code>GET /healthz</code> and <code>GET /readyz</code> for health checks</li>
+        <li><code>GET /api/v1/nodes</code> for the latest in-memory profiles</li>
+        <li><code>POST /actions/{capability}</code> for FastFarm actions</li>
+      </ul>
+    </section>
+
+    <section id="troubleshooting">
+      <h2>Need help?</h2>
+      <p>Check BMC reachability, LANplus credentials, FastFarm URLs, and virtual-media support. Profiles are ephemeral and are cleared when the container restarts.</p>
+      <p><a href="usage.md#troubleshooting">Read troubleshooting steps</a> · <a href="../docs/technical-contract.md">Technical contract</a></p>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>Farmhand · Trusted-lab-network IPMI companion for FastFarm</p>
+  </footer>
+</body>
+</html>
